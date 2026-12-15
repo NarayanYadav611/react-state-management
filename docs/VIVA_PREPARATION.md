@@ -145,8 +145,8 @@
     It constructs a brand-new array with a new memory reference, so `Object.is` returns `false` and React re-renders.
 13. **Why should state updater functions be pure?**
     Updater functions should only compute and return the next state without side effects (like API calls or setting other state), because React may invoke them more than once in StrictMode.
-14. **Why did `setCount(0)` in the component body freeze the page?**
-    Every render executed `setCount(0)`, scheduling another render endlessly.
+14. **Why is `setCount(0)` in the component body unsafe?**
+    Unconditional state setters during render violate render purity. Even if `Object.is(0, 0)` bails out initially, any non-zero update gets immediately reset to `0` and can trigger repeated render-phase updates or *"Too many re-renders"* errors.
 15. **Where should initial state be set?**
     Inside `useState(initialValue)`, never via a setter in the render body.
 16. **What is a controlled component in React?**
@@ -183,6 +183,36 @@
     By spying on `console.error` in an automated test (`TEST 15`) and asserting zero key warnings.
 32. **What is `npm run build` used for?**
     It runs `vite build` to bundle and verify that the production build compiles cleanly without errors.
+33. **How does Manual Sapling Entry share state with the `+2 Saplings` button?**
+    Both update the exact same `count` state in `App.jsx` via functional updaters (`prevCount => prevCount + 2` and `prevCount => prevCount + parsed`).
+34. **Why do we use `Number.isSafeInteger(parsed)` when validating manual sapling input?**
+    It ensures the parsed value is a finite, safe integer (rejecting `NaN`, `Infinity`, decimals like `2.5`, and unsafe overflow numbers).
+35. **Why must we validate raw input before `Number(trimmed)`?**
+    Because `Number("")` evaluates to `0` in JavaScript, so checking `!trimmed` first prevents an empty string from being treated as `0`.
+36. **Why does `SaplingCounter` use `noValidate` on the manual entry `<form>`?**
+    So our custom React validation runs consistently across browsers and tests, displaying accessible `role="alert"` messages instead of browser-specific tooltips.
+37. **What happens if a user enters `0` or `-5` in Manual Sapling Entry?**
+    `parsed <= 0` catches it, shows an error alert, leaves `count` unchanged, and keeps the invalid input for correction.
+38. **Why do we clear `counterFeedback` when the user types in the manual input or clicks `+2 Saplings`?**
+    So old validation errors or stale messages disappear as soon as the user takes a new action.
+39. **Why are `role="alert"` and `role="status"` used on feedback messages?**
+    They make error and success messages announced automatically by screen readers without moving focus.
+40. **Why is `BugDemoPanel` kept in a separate tab instead of mounting the original buggy component?**
+    To safely demonstrate stale state and array mutation in isolation without ever executing an unconditional render-phase `setCount(0)`.
+41. **What happens if `App` passes state down without callbacks?**
+    Child components can display data via props, but they cannot notify `App` to update state when the user clicks or types.
+42. **How did you verify mobile responsiveness?**
+    By resizing the headless Chrome viewport to `375x812` and asserting `document.documentElement.scrollWidth <= window.innerWidth`.
+
+---
+
+## 8B. Common Examiner Follow-Up Questions
+1. **"What if `count` is already `0` and `setCount(0)` runs during render?"**
+   React compares `Object.is(0, 0)` which is `true`, so it may bail out on the initial render—but as soon as `count` becomes non-zero (e.g., `+2` is clicked), `setCount(0)` resets it and triggers render-phase re-renders.
+2. **"Why not store `manualSaplings` inside `SaplingCounter` instead of `App`?"**
+   Keeping it in `App` keeps all application state in one parent component, making state flow uniform and easy to inspect. (A local controlled state inside `SaplingCounter` would also work, as long as `count` stays in `App`.)
+3. **"Can we use `index` as `key` if we never delete volunteers?"**
+   Even in append-only lists, using a unique `volunteer.id` is best practice so the code remains safe if sorting, filtering, or deletion is added later.
 
 ---
 

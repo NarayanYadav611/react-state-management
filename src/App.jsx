@@ -56,10 +56,10 @@ function App() {
     }
 
     const parsed = Number(trimmed)
-    if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || trimmed.includes('.')) {
+    if (!Number.isSafeInteger(parsed) || trimmed.includes('.') || trimmed.toLowerCase().includes('e')) {
       setCounterFeedback({
         type: 'error',
-        text: 'Please enter a positive whole number (decimals are not allowed).',
+        text: 'Please enter a valid positive whole number (decimals and non-numeric text are not allowed).',
       })
       return
     }

@@ -98,6 +98,11 @@ function BugDemoPanel() {
               stale snapshot.
             </p>
           )}
+
+          <div className="fix-callout">
+            <strong>Corrected Functional Update:</strong>
+            <code>setCount((prevCount) =&gt; prevCount + 2)</code>
+          </div>
         </section>
 
         {/* Demo 2: Direct Array Mutation */}
@@ -148,25 +153,34 @@ function BugDemoPanel() {
           >
             Force Inspect Mutated Array (Length: {mutationAttempts})
           </button>
+
+          <div className="fix-callout">
+            <strong>Corrected Immutable Update:</strong>
+            <code>setNames((prevNames) =&gt; [...prevNames, newVolunteer])</code>
+          </div>
         </section>
       </div>
 
       {/* Demo 3: Render-time setCount(0) explanation */}
       <section className="card bug-card" aria-labelledby="demo-render-heading">
         <span className="bug-tag">Bug 4: State Setter During Render (Explained Safely)</span>
-        <h3 id="demo-render-heading">Why setCount(0) in Component Body Freezes the Page</h3>
+        <h3 id="demo-render-heading">Why Calling setCount(0) in the Component Body Is Unsafe</h3>
         <p className="demo-desc">
-          The original component calls <code>setCount(0)</code> directly during render. This is{' '}
-          <strong>not executed</strong> here because it triggers an infinite re-render loop:
+          The original component calls <code>setCount(0)</code> unconditionally during render. Even
+          when <code>Object.is(0, 0)</code> may bail out on the initial zero state, any non-zero
+          update gets immediately reset or triggers repeated render-phase updates and{' '}
+          <em>&ldquo;Too many re-renders&rdquo;</em> errors. Calling state setters unconditionally
+          during render violates React&apos;s pure-render rule and is <strong>not executed</strong>{' '}
+          here.
         </p>
-        <div className="flowchart-box" aria-label="Infinite render flowchart">
+        <div className="flowchart-box" aria-label="Render-phase state setter flowchart">
           <span>Component renders</span>
           <span className="arrow">→</span>
-          <span>setCount(0) executes</span>
+          <span>Unconditional setCount(0) runs</span>
           <span className="arrow">→</span>
-          <span>Schedules re-render</span>
+          <span>Resets count / schedules render-phase update</span>
           <span className="arrow">→</span>
-          <span>Component renders again (Infinite Loop)</span>
+          <span>Repeated rendering or &ldquo;Too many re-renders&rdquo;</span>
         </div>
 
         <details className="code-details">

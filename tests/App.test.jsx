@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
@@ -303,7 +303,7 @@ describe('StateBug – Plantation-Drive Check-In Panel', () => {
     await user.type(screen.getByLabelText(/manual sapling entry/i), '2.5')
     await user.click(screen.getByRole('button', { name: /add saplings/i }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/decimals are not allowed/i)
+    expect(screen.getByRole('alert')).toHaveTextContent(/decimals and non-numeric text are not allowed/i)
     expect(screen.getByTestId('sapling-total')).toHaveTextContent('0')
   })
 
@@ -328,5 +328,94 @@ describe('StateBug – Plantation-Drive Check-In Panel', () => {
     expect(manualInput).toHaveValue(null)
     expect(screen.getByTestId('sapling-total')).toHaveTextContent('15')
     expect(screen.getByRole('status')).toHaveTextContent(/added 15 saplings to the total/i)
+  })
+
+  it('TEST 24: rejects all-uppercase case-insensitive duplicate RAHUL', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const input = screen.getByLabelText(/volunteer name/i)
+    const submitBtn = screen.getByRole('button', { name: /check in/i })
+
+    await user.type(input, 'Rahul')
+    await user.click(submitBtn)
+
+    await user.type(input, 'RAHUL')
+    await user.click(submitBtn)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/already registered/i)
+    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  it('TEST 25: rejects invalid non-numeric text and scientific notation in manual sapling entry', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const manualInput = screen.getByLabelText(/manual sapling entry/i)
+    fireEvent.change(manualInput, { target: { value: '1e2' } })
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/valid positive whole number/i)
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('0')
+  })
+
+  it('TEST 26: invalid manual input does not change an existing non-zero count', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /\+2 saplings/i }))
+    await user.click(screen.getByRole('button', { name: /\+2 saplings/i }))
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('4')
+
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '-5')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('4')
+  })
+
+  it('TEST 27: manual entry and +2 quick increment share and update one parent count state (8 + 15 + 2 = 25)', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const addTwoBtn = screen.getByRole('button', { name: /\+2 saplings/i })
+    for (let i = 0; i < 4; i += 1) {
+      await user.click(addTwoBtn)
+    }
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('8')
+
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '15')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('23')
+
+    await user.click(addTwoBtn)
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('25')
+  })
+
+  it('TEST 28: emits zero unexpected console errors during full interaction flow', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/volunteer name/i), 'Rahul')
+    await user.click(screen.getByRole('button', { name: /check in/i }))
+    await user.click(screen.getByRole('button', { name: /\+2 saplings/i }))
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '10')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(errorSpy).not.toHaveBeenCalled()
+    errorSpy.mockRestore()
+  })
+
+  it('TEST 29: validation and success messages use accessible alert and status roles', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /check in/i }))
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/volunteer name/i), 'Amit')
+    await user.click(screen.getByRole('button', { name: /check in/i }))
+    expect(screen.getByRole('status')).toHaveTextContent(/amit checked in successfully/i)
   })
 })

@@ -111,9 +111,9 @@ function CheckIn() {
       return (...);
   }
   ```
-- **Symptom:** The page freezes immediately as soon as it loads (or throws *"Too many re-renders. React limits the number of renders to prevent an infinite loop."*).
+- **Symptom:** The page can freeze, throw *"Too many re-renders. React limits the number of renders to prevent an infinite loop."*, or silently reset `count` back to `0` whenever state changes.
 - **React Rule Violated:** Rendering must be pure; never call state setters unconditionally inside the component body.
-- **Why It Occurs:** Every time `CheckIn` renders, `setCount(0)` runs synchronously in the render phase, scheduling another render, which calls `setCount(0)` again, creating an infinite render loop. Even though `0` is passed, calling a setter unconditionally during render is an anti-pattern and traps React in repeated re-renders.
+- **Why It Occurs:** Every time `CheckIn` renders, `setCount(0)` runs synchronously during the render phase. Although `Object.is(0, 0)` is `true` on the initial zero state (which may allow React to bail out after an extra check), any non-zero update gets immediately reset to `0`, triggering repeated render-phase updates and potential *"Too many re-renders"* errors. Calling any state setter unconditionally during render is unsafe.
 - **Corrected Implementation:** Initialize state once with `useState(0)` and remove `setCount(0)` from the component body.
 
 ---

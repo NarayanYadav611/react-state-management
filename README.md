@@ -138,7 +138,7 @@ function CheckIn() {
 | 1 | **Stale state updates** (`setCount(count + 1)` twice) | Counter increases by `1` instead of `2` | Both calls read the same `count` snapshot from the current render |
 | 2 | **Direct array mutation** (`names.push(name)`) | Volunteer list does not update immediately | Mutates state in place instead of creating a new array |
 | 3 | **Reusing same array reference** (`setNames(names)`) | React skips re-rendering | `Object.is(prevNames, names)` is `true` |
-| 4 | **State setter during render** (`setCount(0)` in body) | Page freezes on load | Unconditional setter during render triggers an infinite loop |
+| 4 | **State setter during render** (`setCount(0)` in body) | Resets `count` to `0`, repeated renders, or *"Too many re-renders"* error | Unconditional setter during render violates render purity (even if `Object.is(0, 0)` bails out initially, non-zero updates trigger render-phase loops/resets) |
 | 5 | **Missing `onChange` handler** (`<input value={name} />`) | Cannot type into the input box | Controlled input has `value` without `onChange` |
 | 6 | **Missing unique `key` prop** (`names.map(n => <li>{n}</li>)`) | Console warning & reconciliation issues | List items need stable unique keys |
 | 7 | **Missing blank-name validation** | Empty or whitespace names are accepted | No `.trim()` check before adding |
@@ -214,20 +214,18 @@ We avoid array indexes so list reconciliation stays reliable.
 5. **State update:** A user event (like clicking `+2 Saplings`) calls a setter (`setCount`).
 6. **Re-render:** React schedules a new render with the updated state snapshot.
 
-When `setCount(0)` is placed directly inside the component body, it executes during step 1 on **every** render:
+When `setCount(0)` is placed directly inside the component body, it executes during step 1 on **every** render. While `Object.is(0, 0)` may bail out when `count` is already `0`, any non-zero state change causes `setCount(0)` to reset state during render and trigger repeated render-phase updates:
 
 ```text
 Component renders
        ↓
-setCount(0) executes
+Unconditional setCount(0) executes
        ↓
-State update schedules another render
+Resets count / schedules render-phase update
        ↓
 Component renders again
        ↓
-setCount(0) executes again
-       ↓
-Repeated rendering (Infinite Loop)
+Repeated rendering or "Too many re-renders" error
 ```
 
 ---
@@ -256,11 +254,12 @@ npm test
 
 ### Actual Results
 - **Test Files:** `1 passed (1)` (`tests/App.test.jsx`)
-- **Tests:** `23 passed (23)`
+- **Tests:** `29 passed (29)`
 - **Lint (`npm run lint`):** `0 warnings, 0 errors`
 - **Production Build (`npm run build`):** `dist/` built cleanly in `57ms`
+- **Real Browser E2E Check:** 24-step user flow + 375px mobile overflow check passed with `0` console errors, `0` console warnings, and `0` page errors.
 
-All 23 required scenarios pass, including initial zero state, single/multiple/rapid `+2` clicks, manual positive whole-number entry (`10`, `+2` then `15`, `10` then `+2`), rejection of `0`, negative values, decimals, and empty manual input, manual input clearing on success, immediate volunteer display, blank/whitespace rejection, case-insensitive duplicate rejection (`Rahul` vs `rahul`), volunteer input clearing, props verification, bounded render count (no infinite loop), and zero missing-key console warnings.
+All 29 automated scenarios pass, including initial zero state, single/multiple/rapid `+2` clicks, manual positive whole-number entry (`10`, `+2` then `15`, `10` then `+2`, `8 + 15 + 2 = 25`), rejection of `0`, negative values, decimals, scientific notation, and empty manual input, manual input clearing on success, immediate volunteer display, blank/whitespace rejection, case-insensitive duplicate rejection (`Rahul`, `rahul`, `RAHUL`), volunteer input clearing, props verification, bounded render count, accessible `alert`/`status` roles, and zero missing-key or unexpected console errors.
 
 ---
 
