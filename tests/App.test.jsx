@@ -166,6 +166,8 @@ describe('StateBug – Plantation-Drive Check-In Panel', () => {
     const onNameChange = vi.fn()
     const onCheckIn = vi.fn((e) => e.preventDefault())
     const onAddTwo = vi.fn()
+    const onManualSaplingsChange = vi.fn()
+    const onAddManualSaplings = vi.fn((e) => e.preventDefault())
 
     render(
       <>
@@ -176,13 +178,21 @@ describe('StateBug – Plantation-Drive Check-In Panel', () => {
           feedback={{ type: 'success', text: 'Ready' }}
         />
         <VolunteerList volunteers={[{ id: 'v-1', name: 'Sneha' }]} />
-        <SaplingCounter count={8} onAddTwo={onAddTwo} />
+        <SaplingCounter
+          count={8}
+          onAddTwo={onAddTwo}
+          manualSaplings="5"
+          onManualSaplingsChange={onManualSaplingsChange}
+          onAddManualSaplings={onAddManualSaplings}
+          counterFeedback={{ type: 'success', text: 'Added 5 saplings' }}
+        />
       </>
     )
 
     expect(screen.getByLabelText(/volunteer name/i)).toHaveValue('Sneha')
     expect(screen.getByText('Sneha')).toBeInTheDocument()
     expect(screen.getByTestId('sapling-total')).toHaveTextContent('8')
+    expect(screen.getByLabelText(/manual sapling entry/i)).toHaveValue(5)
 
     await user.type(screen.getByLabelText(/volunteer name/i), '!')
     expect(onNameChange).toHaveBeenCalled()
@@ -192,6 +202,12 @@ describe('StateBug – Plantation-Drive Check-In Panel', () => {
 
     await user.click(screen.getByRole('button', { name: /\+2 saplings/i }))
     expect(onAddTwo).toHaveBeenCalledTimes(1)
+
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '0')
+    expect(onManualSaplingsChange).toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+    expect(onAddManualSaplings).toHaveBeenCalledTimes(1)
   })
 
   it('TEST 14: application renders stably without an infinite re-render loop', () => {
@@ -224,5 +240,93 @@ describe('StateBug – Plantation-Drive Check-In Panel', () => {
     )
     expect(keyWarnings).toHaveLength(0)
     errorSpy.mockRestore()
+  })
+
+  it('TEST 16: entering 10 manually updates total to 10', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '10')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('10')
+  })
+
+  it('TEST 17: clicking +2 and then manually adding 15 updates total to 17', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /\+2 saplings/i }))
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '15')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('17')
+  })
+
+  it('TEST 18: manually adding 10 and then clicking +2 updates total to 12', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '10')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+    await user.click(screen.getByRole('button', { name: /\+2 saplings/i }))
+
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('12')
+  })
+
+  it('TEST 19: submitting zero is rejected and leaves total unchanged', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '0')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/greater than zero/i)
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('0')
+  })
+
+  it('TEST 20: submitting a negative number is rejected and leaves total unchanged', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '-5')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/greater than zero/i)
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('0')
+  })
+
+  it('TEST 21: submitting a decimal number is rejected and leaves total unchanged', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText(/manual sapling entry/i), '2.5')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/decimals are not allowed/i)
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('0')
+  })
+
+  it('TEST 22: submitting an empty manual sapling value is rejected', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/please enter the number of saplings/i)
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('0')
+  })
+
+  it('TEST 23: entering a valid number clears manual input and updates total', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const manualInput = screen.getByLabelText(/manual sapling entry/i)
+    await user.type(manualInput, '15')
+    await user.click(screen.getByRole('button', { name: /add saplings/i }))
+
+    expect(manualInput).toHaveValue(null)
+    expect(screen.getByTestId('sapling-total')).toHaveTextContent('15')
+    expect(screen.getByRole('status')).toHaveTextContent(/added 15 saplings to the total/i)
   })
 })

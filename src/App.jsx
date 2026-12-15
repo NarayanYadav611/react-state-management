@@ -17,7 +17,7 @@ function createVolunteerId() {
 
 /**
  * App (Parent Component)
- * Owns all check-in panel state (`count`, `names`, `name`, `feedback`)
+ * Owns all check-in panel state (`count`, `names`, `name`, `manualSaplings`, `feedback`, `counterFeedback`)
  * and passes data + pure callbacks down to child components via props.
  */
 function App() {
@@ -25,10 +25,59 @@ function App() {
   const [names, setNames] = useState([])
   const [name, setName] = useState('')
   const [feedback, setFeedback] = useState(null)
+  const [manualSaplings, setManualSaplings] = useState('')
+  const [counterFeedback, setCounterFeedback] = useState(null)
   const [activeTab, setActiveTab] = useState('fixed')
 
   function handleAddTwo() {
     setCount((prevCount) => prevCount + 2)
+    if (counterFeedback) {
+      setCounterFeedback(null)
+    }
+  }
+
+  function handleManualSaplingsChange(event) {
+    setManualSaplings(event.target.value)
+    if (counterFeedback) {
+      setCounterFeedback(null)
+    }
+  }
+
+  function handleAddManualSaplings(event) {
+    event.preventDefault()
+
+    const trimmed = manualSaplings.trim()
+    if (!trimmed) {
+      setCounterFeedback({
+        type: 'error',
+        text: 'Please enter the number of saplings to add.',
+      })
+      return
+    }
+
+    const parsed = Number(trimmed)
+    if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || trimmed.includes('.')) {
+      setCounterFeedback({
+        type: 'error',
+        text: 'Please enter a positive whole number (decimals are not allowed).',
+      })
+      return
+    }
+
+    if (parsed <= 0) {
+      setCounterFeedback({
+        type: 'error',
+        text: 'Please enter a positive whole number greater than zero.',
+      })
+      return
+    }
+
+    setCount((prevCount) => prevCount + parsed)
+    setManualSaplings('')
+    setCounterFeedback({
+      type: 'success',
+      text: `Added ${parsed} ${parsed === 1 ? 'sapling' : 'saplings'} to the total!`,
+    })
   }
 
   function handleNameChange(event) {
@@ -124,7 +173,14 @@ function App() {
             </div>
 
             <aside className="right-column">
-              <SaplingCounter count={count} onAddTwo={handleAddTwo} />
+              <SaplingCounter
+                count={count}
+                onAddTwo={handleAddTwo}
+                manualSaplings={manualSaplings}
+                onManualSaplingsChange={handleManualSaplingsChange}
+                onAddManualSaplings={handleAddManualSaplings}
+                counterFeedback={counterFeedback}
+              />
             </aside>
           </div>
         ) : (

@@ -12,10 +12,10 @@
 4. In the **Fixed Check-In Panel**, `App` passes props to three child components:
    - `CheckInForm` receives `name`, `onNameChange`, `onCheckIn`, and `feedback`.
    - `VolunteerList` receives `volunteers={names}`.
-   - `SaplingCounter` receives `count` and `onAddTwo={handleAddTwo}`.
+   - `SaplingCounter` receives `count`, `onAddTwo`, `manualSaplings`, `onManualSaplingsChange`, `onAddManualSaplings`, and `counterFeedback`.
 5. When a user types a name, `onNameChange` updates `name` in `App` and clears stale feedback.
 6. When the form is submitted, `handleCheckIn` trims the input, rejects empty or duplicate names, or immutably appends `{ id, name }` to `names`, clears `name`, and displays a success message.
-7. When `+2 Saplings` is clicked, `handleAddTwo` runs `setCount(prevCount => prevCount + 2)`.
+7. When `+2 Saplings` is clicked, `handleAddTwo` runs `setCount(prevCount => prevCount + 2)`. When a custom whole number is submitted via **Add Saplings**, `handleAddManualSaplings` validates that it is a positive integer, runs `setCount(prevCount => prevCount + parsed)`, and clears `manualSaplings`.
 
 ---
 
@@ -23,17 +23,18 @@
 - **`src/App.jsx` (Parent):** Owns all state (`useState`) and business logic (`handleAddTwo`, `handleNameChange`, `handleCheckIn`). Keeps state centralized (single source of truth) and passes data/callbacks down via props.
 - **`src/components/CheckInForm.jsx` (Child 1):** Renders the controlled `<input>`, **Check In** submit button, and accessible `role="alert"` / `role="status"` feedback banner.
 - **`src/components/VolunteerList.jsx` (Child 2):** Renders the volunteer count badge, an empty-state message when `volunteers.length === 0`, or a `<ul>` where each `<li>` uses `key={volunteer.id}`.
-- **`src/components/SaplingCounter.jsx` (Child 3):** Displays `count` and a `+2 Saplings` button wired to `onAddTwo`.
+- **`src/components/SaplingCounter.jsx` (Child 3):** Displays `count`, the `+2 Saplings` quick-increment button (`onAddTwo`), and the **Manual Sapling Entry** form (`manualSaplings`, `onManualSaplingsChange`, `onAddManualSaplings`, `counterFeedback`).
 - **`src/components/BugDemoPanel.jsx` (Safe Bug Lab):** Safely demonstrates the stale-state counter bug and array-mutation bug in isolation, and explains the render-time `setCount(0)` infinite loop without freezing the browser.
 
 ---
 
 ## 4. Important Code Sections Explained
-- **Functional Counter Update:**
+- **Functional Counter Updates (`+2` and Manual Entry):**
   ```jsx
   setCount((prevCount) => prevCount + 2)
+  setCount((prevCount) => prevCount + parsed)
   ```
-  Reads the latest queued state `prevCount` rather than a stale render snapshot.
+  Both methods read the latest queued state `prevCount` rather than a stale render snapshot, so `+2` clicks and manual additions combine accurately.
 - **Immutable Array Append:**
   ```jsx
   setNames((prevNames) => [...prevNames, newVolunteer])

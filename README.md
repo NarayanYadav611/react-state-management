@@ -59,7 +59,9 @@ Full stack /
 │   ├── 08-blank-name-validation.png
 │   ├── 09-duplicate-name-validation.png
 │   ├── 10-input-cleared-after-registration.png
-│   └── 11-final-completed-dashboard.png
+│   ├── 11-final-completed-dashboard.png
+│   ├── 12-manual-sapling-entry.png
+│   └── 13-manual-sapling-validation.png
 ├── src/
 │   ├── components/
 │   │   ├── BugDemoPanel.jsx
@@ -153,14 +155,22 @@ State is initialized once in `App.jsx`:
 const [count, setCount] = useState(0)
 const [names, setNames] = useState([])
 const [name, setName] = useState('')
+const [manualSaplings, setManualSaplings] = useState('')
 ```
-To increment by 2 reliably even during rapid clicks, we use a **pure functional updater**:
-```jsx
-function handleAddTwo() {
-  setCount((prevCount) => prevCount + 2)
-}
-```
-`prevCount` always represents the latest queued state value, avoiding stale snapshots.
+The Sapling Counter supports two methods sharing the same `count` state in `App.jsx`, both using **pure functional updaters**:
+1. **Quick Increment (`+2 Saplings`)**:
+   ```jsx
+   function handleAddTwo() {
+     setCount((prevCount) => prevCount + 2)
+   }
+   ```
+2. **Manual Sapling Entry (`Add Saplings`)**:
+   Accepts only positive whole numbers (rejecting empty input, `0`, negative numbers, and decimals), adds the entered number to the existing total, and clears the manual input on success:
+   ```jsx
+   setCount((prevCount) => prevCount + parsed)
+   setManualSaplings('')
+   ```
+`prevCount` always represents the latest queued state value, so `+2` clicks and manual entries combine accurately without stale snapshots.
 
 ### State Immutability & Spread Operator
 Instead of `names.push(name)`, we create a brand-new array reference with the spread operator:
@@ -246,11 +256,11 @@ npm test
 
 ### Actual Results
 - **Test Files:** `1 passed (1)` (`tests/App.test.jsx`)
-- **Tests:** `15 passed (15)`
+- **Tests:** `23 passed (23)`
 - **Lint (`npm run lint`):** `0 warnings, 0 errors`
-- **Production Build (`npm run build`):** `dist/` built cleanly in `278ms`
+- **Production Build (`npm run build`):** `dist/` built cleanly in `57ms`
 
-All 15 required scenarios pass, including initial zero state, single/multiple/rapid `+2` clicks, immediate volunteer display, blank/whitespace rejection, case-insensitive duplicate rejection (`Rahul` vs `rahul`), input clearing on success, props verification, bounded render count (no infinite loop), and zero missing-key console warnings.
+All 23 required scenarios pass, including initial zero state, single/multiple/rapid `+2` clicks, manual positive whole-number entry (`10`, `+2` then `15`, `10` then `+2`), rejection of `0`, negative values, decimals, and empty manual input, manual input clearing on success, immediate volunteer display, blank/whitespace rejection, case-insensitive duplicate rejection (`Rahul` vs `rahul`), volunteer input clearing, props verification, bounded render count (no infinite loop), and zero missing-key console warnings.
 
 ---
 
@@ -278,8 +288,12 @@ All 15 required scenarios pass, including initial zero state, single/multiple/ra
 | --- | --- |
 | ![Duplicate-Name Validation](./screenshots/09-duplicate-name-validation.png) | ![Input Cleared After Registration](./screenshots/10-input-cleared-after-registration.png) |
 
-### Final Completed Dashboard
+### Final Completed Dashboard & Manual Sapling Entry
 ![Final Completed Dashboard](./screenshots/11-final-completed-dashboard.png)
+
+| Manual Sapling Entry (`+15` added to `8` = `23`) | Manual Sapling Validation (`2.5` rejected) |
+| --- | --- |
+| ![Manual Sapling Entry](./screenshots/12-manual-sapling-entry.png) | ![Manual Sapling Validation](./screenshots/13-manual-sapling-validation.png) |
 
 ---
 
