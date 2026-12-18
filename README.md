@@ -32,7 +32,24 @@ The legacy `CheckIn` component violates core React state-management rules: it re
 
 ---
 
-## 4. Technology Stack
+## 4. Features
+- **Volunteer Check-In (`CheckInForm` + `VolunteerList`):** Controlled input, whitespace trimming, rejection of empty/whitespace-only names and case-insensitive duplicates (`Rahul`, `rahul`, `RAHUL`), input clearing on success, unique stable IDs (`volunteer.id`), empty-state message, and accessible `alert`/`status` feedback.
+- **Sapling Counter (`SaplingCounter`):** Shared parent `count` state initialized to `0`, `+2 Saplings` quick-increment button using functional updates, and **Manual Sapling Entry** accepting positive whole numbers (rejecting empty, `0`, negative, decimal, and non-numeric inputs) and clearing on success.
+- **Original Bug Lab (`BugDemoPanel`):** Safe, isolated demonstrations of the stale-state counter bug and `names.push()` mutation bug side-by-side with their corrected implementations, plus a safe explanation of render-phase `setCount(0)`.
+
+---
+
+## 5. Requirements & Prerequisites
+- **Runtime:** Node.js `v18+` (tested on `v26.13.0`) and npm `v9+` (tested on `11.20.0`).
+- **Browser:** Any modern Chromium, Firefox, or Safari browser.
+- **Functional Requirements:**
+  1. Centralized state in `App.jsx` passed down via props.
+  2. Functional updates (`prevCount => prevCount + 2`, `prevCount => prevCount + parsed`) and immutable array updates (`[...prevNames, newVolunteer]`).
+  3. Clean green-and-white responsive UI with zero console errors or React key warnings.
+
+---
+
+## 6. Technology Stack
 - **Frontend:** React 19 (`useState`), Vite 8, CSS3
 - **Testing:** Vitest 5, React Testing Library, `@testing-library/user-event`, `jsdom`
 - **Linting:** `oxlint`
@@ -192,10 +209,11 @@ Because `[...prevNames, newVolunteer]` is a new array in memory, `Object.is(prev
 
 ### Props & Component Architecture
 All state lives in `App.jsx` (single source of truth) and flows down via props:
-- **`App.jsx`**: Owns `count`, `names`, `name`, `feedback`; implements `handleAddTwo`, `handleNameChange`, `handleCheckIn`.
-- **`CheckInForm.jsx`**: Controlled input, **Check In** button, validation feedback (`role="alert"` / `role="status"`).
-- **`VolunteerList.jsx`**: Renders volunteers or an empty-state message.
-- **`SaplingCounter.jsx`**: Displays `count` and triggers `onAddTwo`.
+- **`App.jsx`**: Owns `count`, `names`, `name`, `feedback`, `manualSaplings`, `counterFeedback`, and `activeTab`; implements `handleAddTwo`, `handleManualSaplingsChange`, `handleAddManualSaplings`, `handleNameChange`, and `handleCheckIn`.
+- **`CheckInForm.jsx`**: Controlled input, **Check In** button, and validation feedback (`role="alert"` / `role="status"`).
+- **`VolunteerList.jsx`**: Renders volunteers with `key={volunteer.id}` or an empty-state message.
+- **`SaplingCounter.jsx`**: Displays `count`, triggers `onAddTwo`, and renders the Manual Sapling Entry form (`manualSaplings`, `onManualSaplingsChange`, `onAddManualSaplings`, `counterFeedback`).
+- **`BugDemoPanel.jsx`**: Safely demonstrates the stale-state and array-mutation bugs alongside their corrected implementations.
 
 ### React Keys
 Each volunteer receives a unique ID (`createVolunteerId()`), used as a stable key:

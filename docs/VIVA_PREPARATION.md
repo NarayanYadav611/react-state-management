@@ -107,7 +107,13 @@
 - **Controlled Inputs:** Form elements whose value is driven by React state (`value={name}`) and updated via `onChange`.
 - **Keys:** Stable identifiers on list items (`key={volunteer.id}`) enabling accurate reconciliation.
 - **Render Cycle:** Component executes -> returns JSX -> React reconciles -> commits DOM -> user triggers state update -> component re-renders.
-- **Infinite Rendering:** Calling `setCount(0)` directly in the component body triggers a state update on every render, causing an endless loop.
+- **Render-Phase State Setters:** Calling `setCount(0)` directly in the component body violates render purity—even if `Object.is(0, 0)` bails out on initial render, any non-zero state gets immediately reset or triggers repeated render-phase updates and *"Too many re-renders"* errors.
+
+### DOM, Virtual DOM, Linting, Testing & Production Builds
+- **DOM vs. Virtual DOM:** The browser DOM is the live HTML tree; React's Virtual DOM is a lightweight JavaScript representation that React diffs during reconciliation so only minimal DOM updates are committed.
+- **Linting (`npm run lint` / `oxlint`):** Static code analysis that catches unused variables, syntax issues, and bad practices before runtime.
+- **Testing (`npm test` / Vitest + React Testing Library):** Automated behavioral tests simulating user typing, clicking, and validation in `jsdom` to verify component logic and accessibility.
+- **Production Build (`npm run build` / `vite build`):** Bundles, minifies, and tree-shakes JSX/CSS into optimized static assets in `dist/` ready for deployment.
 
 ### Common Errors and Fixes
 1. **Uncontrolled/frozen input:** Missing `onChange` -> add `onChange={onNameChange}`.
@@ -117,7 +123,7 @@
 
 ---
 
-## 8. 32 Viva Questions and Answers
+## 8. 42 Viva Questions and Answers
 
 1. **What is the title and goal of Case Study 59?**
    *StateBug – Fixing Stale State in a Plantation-Drive Check-In Panel.* Its goal is to fix stale state, array mutation, infinite render, and validation bugs in React.
