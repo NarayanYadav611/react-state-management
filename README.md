@@ -281,36 +281,52 @@ All 29 automated scenarios pass, including initial zero state, single/multiple/r
 
 ---
 
-## 12. Screenshots
+## Application Screenshots
 
-### Original Bug Demonstrations (Safe Bug Lab)
-| Stale-State Counter Bug (`+1` instead of `+2`) | Array Mutation Bug (`names.push` fails to re-render) |
-| --- | --- |
-| ![Original Stale-State Bug](./screenshots/01-original-stale-state-bug.png) | ![Original Array Mutation Bug](./screenshots/02-original-array-mutation-bug.png) |
+### Original Bugs
+![Original Stale-State Bug](screenshots/01-original-stale-state-bug.png)
+*Figure 1: Safe demonstration of the stale-state counter bug (`+1` instead of `+2` per click).*
 
-### Corrected Application Screenshots
-| Initial Dashboard (`0` saplings, empty state) | Counter After One `+2` Click (`2`) |
-| --- | --- |
-| ![Initial Dashboard](./screenshots/03-initial-dashboard.png) | ![Counter After One Click](./screenshots/04-counter-one-click.png) |
+![Original Array Mutation Bug](screenshots/02-original-array-mutation-bug.png)
+*Figure 2: Safe demonstration of `names.push()` mutating the array in place without triggering a React re-render.*
 
-| Counter After Multiple Clicks (`6`) | Volunteer Registered (`Rahul`) |
-| --- | --- |
-| ![Counter After Multiple Clicks](./screenshots/05-counter-multiple-clicks.png) | ![Volunteer Registered](./screenshots/06-volunteer-registered.png) |
+### Dashboard
+![Initial Dashboard](screenshots/03-initial-dashboard.png)
+*Figure 3: Corrected Plantation-Drive Check-In Panel on initial load (`0` saplings and empty volunteer list).*
 
-| Multiple Registered Volunteers | Blank-Name Validation |
-| --- | --- |
-| ![Multiple Volunteers](./screenshots/07-multiple-volunteers.png) | ![Blank-Name Validation](./screenshots/08-blank-name-validation.png) |
+### Sapling Counter
+![Counter After One Click](screenshots/04-counter-one-click.png)
+*Figure 4: Sapling counter after a single `+2 Saplings` click (`Total = 2`).*
 
-| Duplicate-Name Validation (`rahul`) | Input Cleared After Registration |
-| --- | --- |
-| ![Duplicate-Name Validation](./screenshots/09-duplicate-name-validation.png) | ![Input Cleared After Registration](./screenshots/10-input-cleared-after-registration.png) |
+![Counter After Multiple Clicks](screenshots/05-counter-multiple-clicks.png)
+*Figure 5: Sapling counter after multiple `+2 Saplings` clicks (`Total = 6`).*
 
-### Final Completed Dashboard & Manual Sapling Entry
-![Final Completed Dashboard](./screenshots/11-final-completed-dashboard.png)
+![Manual Sapling Entry](screenshots/12-manual-sapling-entry.png)
+*Figure 6: Manual sapling entry adding `15` saplings to `8` (`Total = 23`) and clearing the manual input.*
 
-| Manual Sapling Entry (`+15` added to `8` = `23`) | Manual Sapling Validation (`2.5` rejected) |
-| --- | --- |
-| ![Manual Sapling Entry](./screenshots/12-manual-sapling-entry.png) | ![Manual Sapling Validation](./screenshots/13-manual-sapling-validation.png) |
+### Volunteer Registration
+![Volunteer Registered](screenshots/06-volunteer-registered.png)
+*Figure 7: Successful volunteer registration (`Rahul`) appearing immediately in the list.*
+
+![Multiple Volunteers](screenshots/07-multiple-volunteers.png)
+*Figure 8: Multiple registered volunteers displayed with unique, stable keys.*
+
+![Input Cleared After Registration](screenshots/10-input-cleared-after-registration.png)
+*Figure 9: Volunteer input automatically cleared after trimming and registering `Priya`.*
+
+### Input Validation
+![Blank-Name Validation](screenshots/08-blank-name-validation.png)
+*Figure 10: Validation alert rejecting blank or whitespace-only volunteer submissions.*
+
+![Duplicate-Name Validation](screenshots/09-duplicate-name-validation.png)
+*Figure 11: Case-insensitive duplicate rejection (`rahul` rejected while `Rahul` is already registered).*
+
+![Manual Sapling Validation](screenshots/13-manual-sapling-validation.png)
+*Figure 12: Manual sapling validation rejecting decimal input (`2.5`) without modifying the total.*
+
+### Final Application
+![Final Completed Dashboard](screenshots/11-final-completed-dashboard.png)
+*Figure 13: Final completed dashboard showing registered volunteers and updated sapling total.*
 
 ---
 
